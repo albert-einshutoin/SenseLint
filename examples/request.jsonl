@@ -1,0 +1,1 @@
+{"schema":"ontology/validate/v1","requestId":"confirmed","scopeRef":"scope","workId":"work","revision":"v1","input":{"packRef":"meetings/v1","subject":"m1","coverage":"complete","facts":[{"id":"f1","subject":"m1","relation":"meeting_document","target":"pdf1","targetType":"document","certainty":"confirmed","evidenceRef":"src1"}]}}

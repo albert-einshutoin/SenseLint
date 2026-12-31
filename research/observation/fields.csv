@@ -1,0 +1,48 @@
+field,indices,registered,status
+accept,29 30,Accept,permanent
+accept-encoding,31,Accept-Encoding,permanent
+accept-language,72,Accept-Language,permanent
+accept-ranges,32,Accept-Ranges,permanent
+access-control-allow-credentials,73 74,Access-Control-Allow-Credentials,permanent
+access-control-allow-headers,33 34 75,Access-Control-Allow-Headers,permanent
+access-control-allow-methods,76 77 78,Access-Control-Allow-Methods,permanent
+access-control-allow-origin,35,Access-Control-Allow-Origin,permanent
+access-control-expose-headers,79,Access-Control-Expose-Headers,permanent
+access-control-request-headers,80,Access-Control-Request-Headers,permanent
+access-control-request-method,81 82,Access-Control-Request-Method,permanent
+age,2,Age,permanent
+alt-svc,83,Alt-Svc,permanent
+authorization,84,Authorization,permanent
+cache-control,36 37 38 39 40 41,Cache-Control,permanent
+content-disposition,3,Content-Disposition,permanent
+content-encoding,42 43,Content-Encoding,permanent
+content-length,4,Content-Length,permanent
+content-security-policy,85,Content-Security-Policy,permanent
+content-type,44 45 46 47 48 49 50 51 52 53 54,Content-Type,permanent
+cookie,5,Cookie,permanent
+date,6,Date,permanent
+early-data,86,Early-Data,permanent
+etag,7,ETag,permanent
+expect-ct,87,Expect-CT,deprecated
+forwarded,88,Forwarded,permanent
+if-modified-since,8,If-Modified-Since,permanent
+if-none-match,9,If-None-Match,permanent
+if-range,89,If-Range,permanent
+last-modified,10,Last-Modified,permanent
+link,11,Link,permanent
+location,12,Location,permanent
+origin,90,Origin,permanent
+purpose,91,,
+range,55,Range,permanent
+referer,13,Referer,permanent
+server,92,Server,permanent
+set-cookie,14,Set-Cookie,permanent
+strict-transport-security,56 57 58,Strict-Transport-Security,permanent
+timing-allow-origin,93,Timing-Allow-Origin,provisional
+upgrade-insecure-requests,94,,
+user-agent,95,User-Agent,permanent
+vary,59 60,Vary,permanent
+x-content-type-options,61,X-Content-Type-Options,permanent
+x-forwarded-for,96,,
+x-frame-options,97 98,X-Frame-Options,permanent
+x-xss-protection,62,,

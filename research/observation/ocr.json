@@ -1,0 +1,8 @@
+[
+  {"lang":"ja-JP","size":26,"cells":[["担当者",95],["ID-101",75],["請求担当者",90],["ID-101",92]]},
+  {"lang":"ja-JP","size":12,"cells":[["担当者",94],["Ip-1o1",75],["請求担当者",71],["Ip-1o1",69]]},
+  {"lang":"ja-JP","size":8,"cells":[["担当者",59],["pH1O1",27],["請求担当者",65],["pHiO1",26]]},
+  {"lang":"en-US","size":26,"cells":[["Contact",96],["ID-101",88],["Billing contact",96],["ID-101",90]]},
+  {"lang":"en-US","size":12,"cells":[["Contact",78],["ID-101",17],["Billing contact",89],["ID-101",62]]},
+  {"lang":"en-US","size":8,"cells":[["Contact",63],["1D-101",13],["‘Billing contact",73],["ID-108",26]]}
+]
