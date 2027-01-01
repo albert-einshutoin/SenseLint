@@ -63,6 +63,16 @@ V=$(~/.local/bin/verify-tmp new) || exit 1
 
 ## Suisui への引き渡し
 
+**E26 更新**　取込5件の変更は `FactValidation.swift` だけ。5件の SHA-256 は `770cd32d4a352318336df4e51503744cfd31a4fb4ce7bae451adf8a4d91a1b88`。帳票の版・別名・出典を検査する場合は、次の [型付き照合](vocabulary.md#e26-別名と訂正版) を使う。既存の4引数の呼出しは従来の対象と原本数だけを検査する。
+
+```swift
+let matches = try SenseLintReviewCore.sameTarget(
+    expected: requestedID, observed: readings, originals: currentOriginals,
+    requiredRoles: rule.roles, minimum: minimumIndependentSources)
+```
+
+`readings` は `[SenseLintReviewCore.TargetDocument]`。原本の審査、対象範囲・有効時刻・撤回・網羅性の確認を済ませたホストが、観測と独立して全件の `[SenseLintReviewCore.TargetOriginal]` を用意する。現行原本が不足・不明のときや判定が失敗したときは旧入口に戻さない。原本が訂正されたら改めて現在の集合を確認する。Suisui への取込と接続は別工程。
+
 **E25 更新**　取込5件の変更は `FactValidation.swift` の内部関数だけ。5件の SHA-256 は `5f2bc513a3fd7d9f657c3a16158dd76bafdee976b76b6c887d49730ae912aff9`。対象を事前に指定した業務では、下記 E24 の `assessment` が `valid` であることを確認し、同じ観測の全行から必須の関係ごとに[依頼対象を照合](vocabulary.md#e25-依頼対象と原本数)する。
 
 ```swift

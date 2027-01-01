@@ -1,4 +1,4 @@
-# E24 版付き語彙と原出典の検査
+# E24〜E26 版付き語彙と原出典の検査
 
 [設計](design.md#担当と連携) · [再評価](roadmap.md#出典と因果の検証) · [単体の実行例](../README.md#check-a-versioned-vocabulary-locally) · [組込用カーネル](../Sources/SenseLint/FactValidation.swift) · [回帰試験](../Tests/SenseLintTests/VocabularyTests.swift)
 
@@ -102,3 +102,47 @@ V=$(~/.local/bin/verify-tmp new) || exit 1
 ```
 
 117通りの入力と結果は `Codex/Research/senselint-target-v-71cc4ed2e5ed47da/results/replay.json` に保存。事例ごとに単一関係 `ref` の行を作り、`observedAt` と `validFrom` は `2026-12-23T06:05:00Z`、`validUntil` は `2026-12-25T00:00:00Z`。開始時点で照合し、期限終了例だけ終了時点を使う。行は確認済み、指定権あり、異議なしとし、上表の項目だけを変える。E24 の `typedFactIds` に対応する行を同じ順で2配列にして E25 に渡す。空配列では不成立となる。
+
+## E26 別名と訂正版
+
+別々に届いた2件の帳票が同じ原本の旧版と訂正版なら、対象 ID が両方とも正しくても裏付けは1件しかない。また、正式な別名は原本・項目・版の組ごとに変わり得る。[組込用の入口](standalone.md#suisui-への引き渡し)では次の2種類を照合する。
+
+| 入力 | 意味 |
+| --- | --- |
+| `TargetDocument(source:role:field:revision:value:)` | 観測した文書 ID、役割、帳票様式の版を含む項目 ID、文書の版、記載された対象 ID。1文書で対象を示す項目は1つ |
+| `TargetOriginal(document:origin:authority:target:)` | ホストが原本で確認した上の5項目、改名・訂正をまたぐ原本 ID、独立した出典を数えるためのグループ ID、正式な対象 ID |
+
+例えば `partner/v1.key` の `TRAY-701` が `PAL-71` の別名であることは、その版の原本で確認する。別の版・文書や表記の似た欄へは適用しない。ホストは対象業務・確認時点を固定し、指定権と取消を照合した完全な現行集合を提供する。観測から原本の確認記録をコピーして作ると差し替えを検出できない。`authority` は承認権限を付与しない。
+
+1. 全 ID に E25 の形式を要求する。観測、原本記録、必須役割は各128件まで。上限超過は `limit`、形式違反・原本記録内の文書 ID 重複・空または重複した必須役割・1〜128以外の最低数は `invalid`。
+2. 正式な対象と原本 ID は E25 を通す。全件が依頼時の期待 ID に一致し、原本と独立した出典がそれぞれ `minimum` 件以上必要。観測と原本記録は文書の5項目が集合として一致し、役割集合も要求どおりでなければならない。完全に同じ再配信は加算しない。
+3. 同じ原本の別文書で出典・役割・文書版が違えば、ほかの原本で必要数を満たしても失敗。これらの不足や不一致は `false`。訂正版はホストが旧版の失効を確認し、観測と原本記録の双方を更新してから再評価する。入力順で最新版を決めない。
+
+### 合成帳票の対比較
+
+[Forms.swift](../research/observation/Forms.swift) で、前の12件にはない梱包・荷下ろし票と賃貸更新・確認票の構造化済み項目を用いた。各17条件を観測の正順・逆順で実行。条件ごとに期待値を先に固定し、正例16件、負例52件。逆順が同じになる単一行も含む。
+
+| 同一の合成入力から各入口に渡した情報 | 誤確定 / 52 | 過剰保留 / 16 |
+| --- | ---: | ---: |
+| E25 に記載 ID とファイル ID を渡す比較用の誤用例 | 40 | 4 |
+| E25 に記載 ID と安定した原本 ID を渡す | 36 | 4 |
+| E26 でホストの現行原本記録も照合 | 0 | 0 |
+
+版違い、別名の衝突、同じ誤 ID、同じ出典の複数原本、役割の欠落、旧版と訂正版の混在を含む。E25 単独では表現できない条件への比較で、従来契約の違反件数や Suisui 全体の成績ではない。独立した原本記録は合成した。原本の真正性や未報告の訂正、自然言語や OCR からの項目抽出、実運用での精度・費用は測っていない。
+
+### E26 の再現
+
+Apple Swift 6.4.4、arm64 macOS。取込対象の Swift 3ファイルだけで比較器をビルドする。[境界試験](../Tests/SenseLintTests/TargetDocumentTests.swift) は `make ci` に含まれる。
+
+```sh
+V=$(~/.local/bin/verify-tmp new) || exit 1
+~/.local/bin/verify-tmp run "$V" /bin/sh -ec '
+  swiftc -j 1 -swift-version 6 -whole-module-optimization -parse-as-library \
+    -sdk "$(xcrun --sdk macosx --show-sdk-path)" -module-cache-path "$VERIFY_TMP/target/module-cache" \
+    Sources/SenseLint/ProductWire.swift Sources/SenseLint/FactValidation.swift \
+    Sources/SenseLint/FactValidationContract.swift research/observation/Forms.swift -o "$VERIFY_TMP/target/forms"
+  "$VERIFY_TMP/target/forms" > "$VERIFY_TMP/logs/forms.json"
+  make ci'
+```
+
+Satechi の `Codex/Research/senselint-forms-v-e20733cc9b974e88/results/` に判定明細 `forms.json` と集計 `checks.json` を保存。
