@@ -104,6 +104,35 @@ final class DecisionTests: XCTestCase {
         reject(.invalid, try assess([record()], [proof(), proof()]))
     }
 
+    func testReassessmentAfterSavedDecisionAndSourceChanges() throws {
+        let saved = record()
+        XCTAssertEqual(try assess([saved], [proof()]), reuse)
+
+        // The caller must reassess with the independently refreshed source and target.
+        reject(.stale, try assess([saved], [proof()], revision: "old-ledger"))
+        reject(.denied, try assess([saved], [proof(source: "corrected-board")]))
+        reject(.denied, try assess([record(subject: "another-thread")], [proof()]))
+        reject(.denied, try assess([record(question: "another-question")], [proof()]))
+        XCTAssertEqual(try assess([saved], [proof()], premises: current.merging(["policy": "v2"]) { _, new in new }),
+                       .invalidated(ids: ["d"]))
+        XCTAssertEqual(try assess([saved], [proof()], time: end), .invalidated(ids: ["d"]))
+        XCTAssertEqual(try assess([saved], [proof()], complete: false), .unresolved)
+
+        let alterations = [
+            record("d", .explicit(value: "none", premises: current, validFrom: now, validUntil: end)),
+            record("d", .explicit(value: "followers", premises: ["policy": "v2"], validFrom: now, validUntil: end)),
+            record("d", .explicit(value: "followers", premises: current, validFrom: now, validUntil: "2027-01-01T00:00:00Z"))
+        ]
+        for altered in alterations {
+            for rows in [[saved, altered], [altered, saved]] {
+                reject(.denied, try assess(rows, [proof()]))
+            }
+        }
+        XCTAssertEqual(try assess([saved, record("replacement", .superseded)], [proof()]),
+                       .invalidated(ids: ["replacement"]))
+        reject(.denied, try assess([saved], [proof(standing: .withdrawn)]))
+    }
+
     func testMalformedEventsAndBounds() throws {
         let signal = record("x", .read)
         XCTAssertEqual(try assess(Array(repeating: signal, count: 128), []), .unresolved)
