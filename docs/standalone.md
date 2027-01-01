@@ -63,6 +63,8 @@ V=$(~/.local/bin/verify-tmp new) || exit 1
 
 ## Suisui への引き渡し
 
+**E27 更新**　取込5件のうち変更は `FactValidation.swift` のみ。5件の SHA-256 は `10cd0f8ed4354e4f6a45ecfb55f733d32dc1529de84dae04044ae340aa8a41c6`。[組込用の判断照合](decisions.md#組込用の使い方) は `review.assessDecision(context:currentSourceRevision:subject:questionRef:currentPremises:at:records:)` を呼ぶ。審査行は明示回答だけ、記録は同じ問いの未決や確認待ちも含める。`reusable` 以外から回答を採用せず、再利用できても操作承認を省かない。取込と業務全体の検証はホスト側で行う。
+
 **E26 更新**　取込5件の変更は `FactValidation.swift` だけ。5件の SHA-256 は `770cd32d4a352318336df4e51503744cfd31a4fb4ce7bae451adf8a4d91a1b88`。帳票の版・別名・出典を検査する場合は、次の [型付き照合](vocabulary.md#e26-別名と訂正版) を使う。既存の4引数の呼出しは従来の対象と原本数だけを検査する。
 
 ```swift
