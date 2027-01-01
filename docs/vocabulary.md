@@ -68,3 +68,37 @@ make ci
 ```
 
 専用領域 `v-2769e4c076814f95`。研究結果は Satechi の `Codex/Research/senselint-vocabulary-2769e4c076814f95/results/` に `experiment.json` と `checks.json` で保存。
+
+## E25 依頼対象と原本数
+
+注文 O1 の依頼に対して、注文書と返品票がともに O2 を指すケースを再現した。E24 は対象が一意で独立した裏付けもあるため `valid` となった。そこで [組込用 sameTarget](standalone.md#suisui-への引き渡し) で、別に固定した期待 ID と照合する。v1、CLI、既存の公開 API は変更しない。
+
+- `observed[i]` と `origins[i]` は同じ確認済みの有効行の対象 ID と原本 ID。全対象が期待 ID と一致し、異なる原本 ID が `minimum` 以上なら `true`。両配列が空、原本不足、対象不一致は `false`。同じ原本を何度観測しても1件で、その後の矛盾も検査する。
+- ID は既存の空白なし表示可能 ASCII 1〜256文字で、大文字小文字を区別する。配列長の違い、不正 ID、1〜128の範囲外の最低数は `invalid`。配列はそれぞれ最大128件で、超過時は `limit`。不足・不一致の判定前に形式を検査する。
+- 原本の同一性、行の対応、観測の網羅性はホストの責任。文字列だけで出典の真正性や未報告の撤回は分からない。表紙と追補のように種類が指定された資料は種類別に必須条件を課す。原本数だけで種類の充足や分納の合計は保証できない。
+
+### 合成入力での確認
+
+Satechi の `Codex/Research/suisui-industries-v-415302f68fc84199/` の `results/review.md`、`results/matrix.md`、`cases.json` を参照。30件中、従来の `results/Bindings.jsonl` に原本比較のある4業種12件を使った。依頼文には具体的な期待 ID がないため、建設の図面 A7、卸売の注文 P3、食品製造のロット L1、EC の注文 O1 を模擬ホストの別入力として固定した。この12件では各文書を別原本とし、対象1件、原本2件以上を要求した。
+
+| 入力 | 件数 | E24 適合 | 依頼 ID も一致 |
+| --- | ---: | ---: | ---: |
+| 固定入力 | 12 | 9 | 9 |
+| 各行と原本を対にした逆順 | 12 | 9 | 9 |
+| AI、抽出のみ、先頭原本撤回、期限終了、2件目を転載に変更の各12件 | 60 | 0 | 0 |
+| 2文書とも同じ別 ID | 11 | 11 | 0 |
+| 2件目を同一原本に変更、または末尾に先頭と同じ原本で別 ID を追加 | 22 | 0 | 0 |
+
+計117通り。固定入力の不成立は表紙のみ、別ロット、別注文の3件。図面 ID が同じで版が違う例や、同じ注文で通貨が違う例は対象条件だけなら成立する。業務全体の完了率には換算しない。試験側の業務判定器や外部サービスは使っていない。
+
+### E25 の再現
+
+Apple Swift 6.4.4、arm64 macOS。専用領域を作り、[回帰試験](../Tests/SenseLintTests/VocabularyTests.swift) と完全検証を実行する。
+
+```sh
+V=$(~/.local/bin/verify-tmp new) || exit 1
+~/.local/bin/verify-tmp run "$V" swift test --scratch-path "$V/target/spm" --disable-automatic-resolution --jobs 1 --filter VocabularyTests
+~/.local/bin/verify-tmp run "$V" make ci
+```
+
+117通りの入力と結果は `Codex/Research/senselint-target-v-71cc4ed2e5ed47da/results/replay.json` に保存。事例ごとに単一関係 `ref` の行を作り、`observedAt` と `validFrom` は `2026-12-23T06:05:00Z`、`validUntil` は `2026-12-25T00:00:00Z`。開始時点で照合し、期限終了例だけ終了時点を使う。行は確認済み、指定権あり、異議なしとし、上表の項目だけを変える。E24 の `typedFactIds` に対応する行を同じ順で2配列にして E25 に渡す。空配列では不成立となる。

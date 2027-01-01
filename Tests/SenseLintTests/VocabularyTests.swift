@@ -52,6 +52,60 @@ final class VocabularyTests: XCTestCase {
         XCTAssertThrowsError(try result(), line: line) { XCTAssertEqual($0 as? ProductFailure, error, line: line) }
     }
 
+    func testPinnedTargetRequiresEveryObservationAndDistinctOrigins() throws {
+        XCTAssertTrue(try R.sameTarget(expected: "x", observed: ["x"], origins: ["A"], minimum: 1))
+        XCTAssertFalse(try R.sameTarget(expected: "x", observed: [], origins: [], minimum: 1))
+        XCTAssertFalse(try R.sameTarget(expected: "x", observed: ["x"], origins: ["A"], minimum: 2))
+        XCTAssertFalse(try R.sameTarget(expected: "x", observed: ["x", "x"], origins: ["A", "A"], minimum: 2))
+        XCTAssertTrue(try R.sameTarget(expected: "x", observed: ["x", "x", "x"], origins: ["A", "B", "A"], minimum: 2))
+        for ids in [["x", "X"], ["X", "x"], ["X", "X"]] {
+            XCTAssertFalse(try R.sameTarget(expected: "x", observed: ids, origins: ["A", "B"], minimum: 2))
+        }
+        // A later conflicting row cannot disappear after deduplication or reaching the threshold.
+        XCTAssertFalse(try R.sameTarget(expected: "x", observed: ["x", "x", "y"], origins: ["A", "B", "A"], minimum: 2))
+    }
+
+    func testPinnedTargetRejectsMalformedPairsEvenOnMismatchOrShortage() throws {
+        for minimum in [Int.min, 0, 129, Int.max] {
+            reject(.invalid, try R.sameTarget(expected: "x", observed: [], origins: [], minimum: minimum))
+        }
+        reject(.invalid, try R.sameTarget(expected: "x", observed: [], origins: ["A"], minimum: 1))
+        reject(.invalid, try R.sameTarget(expected: "x", observed: ["x"], origins: [], minimum: 1))
+        for bad in ["", "x ", "\n", "K", String(repeating: "x", count: 257)] {
+            reject(.invalid, try R.sameTarget(expected: bad, observed: [], origins: [], minimum: 1))
+            reject(.invalid, try R.sameTarget(expected: "K", observed: ["y", bad], origins: ["A", "B"], minimum: 2))
+            reject(.invalid, try R.sameTarget(expected: "x", observed: ["y", "x"], origins: ["A", bad], minimum: 3))
+        }
+        let id = String(repeating: "x", count: 256)
+        let ids = Array(repeating: id, count: 128), sources = (0..<128).map(String.init)
+        XCTAssertTrue(try R.sameTarget(expected: id, observed: ids, origins: sources, minimum: 128))
+        reject(.limit, try R.sameTarget(expected: id, observed: ids + [id], origins: sources + ["A"], minimum: 128))
+    }
+
+    func testPinAfterVocabularyReviewUsesOnlyActiveOriginals() throws {
+        let rules = pack(origins: 2)
+        let originals = [source("A"), source("B")]
+        let rows = [row("a", "A"), row("b", "B")]
+        func matches(_ input: [S.Row], _ sources: [S.Source], at: String? = nil) throws -> Bool {
+            let result = try assess(input, sources, rules: rules, at: at)
+            let confirmed = Set(result.typedFactIds)
+            let facts = input.map(\.fact).filter { confirmed.contains($0.id) }
+            return try R.sameTarget(expected: "x", observed: facts.map(\.target),
+                                    origins: facts.map(\.evidenceRef), minimum: rules.rules[0].minOrigins)
+        }
+        XCTAssertTrue(try matches(rows, originals))
+        let other = [row("a", "A", target: "y"), row("b", "B", target: "y")]
+        XCTAssertEqual(try assess(other, originals, rules: rules).status, "valid")
+        XCTAssertFalse(try matches(other, originals))
+        XCTAssertFalse(try matches([rows[0], other[1]], originals))
+        XCTAssertFalse(try matches(rows, [source("A"), source("B", parent: "A")]))
+        XCTAssertFalse(try matches(rows, [source("A", withdrawn: now), source("B")]))
+        XCTAssertFalse(try matches(rows, originals, at: later))
+        for basis in [S.Row.Basis.ai, .extraction] {
+            XCTAssertFalse(try matches([rows[0], row("b", "B", basis: basis)], originals))
+        }
+    }
+
     func testAIAndCopiesCannotConfirmOrInflateSupport() throws {
         let ai = S.Source(id: "model", kind: .ai, parent: nil, withdrawnAt: nil)
         for candidate in [row("a", "A", basis: .ai), row("a", "model"), row("a", "C"),

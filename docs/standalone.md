@@ -63,6 +63,18 @@ V=$(~/.local/bin/verify-tmp new) || exit 1
 
 ## Suisui への引き渡し
 
+**E25 更新**　取込5件の変更は `FactValidation.swift` の内部関数だけ。5件の SHA-256 は `5f2bc513a3fd7d9f657c3a16158dd76bafdee976b76b6c887d49730ae912aff9`。対象を事前に指定した業務では、下記 E24 の `assessment` が `valid` であることを確認し、同じ観測の全行から必須の関係ごとに[依頼対象を照合](vocabulary.md#e25-依頼対象と原本数)する。
+
+```swift
+let confirmed = Set(assessment.typedFactIds)
+let facts = snapshot.rows.map(\.fact).filter { $0.relation == rule.relation && confirmed.contains($0.id) }
+let matches = try SenseLintReviewCore.sameTarget(
+    expected: requestedID, observed: facts.map(\.target),
+    origins: facts.map(\.evidenceRef), minimum: rule.minOrigins)
+```
+
+`requestedID` と `rule` は依頼受付時に固定する。対象 ID で行を先に絞り込まない。`false` または例外のときは対象一致として扱わない。E24 のみの判定へ戻さない。
+
 **E24 更新**　取込5件中、変更は `FactValidation.swift` のみ。5件の SHA-256 は `ab6813003b4a1bcf51a9280406b2664779b41ea62eb6668304d7046ae66cd392`。[型付き照合](vocabulary.md)に使う `SenseLintReviewCore.Vocabulary` と `SenseLintReviewCore.Snapshot` はホストの原記録・審査・範囲から用意する。AI 出力は `basis: .ai` とし、原行確認済みへの書換えを許さない。非取込の `Product.swift` は単体 Swift の補助窓口。固定値の取込、実際の交換検査、再観測はホスト側で別途検証する。
 
 ```swift
