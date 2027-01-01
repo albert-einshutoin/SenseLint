@@ -1,0 +1,8 @@
+{
+  "namespace": "warehouse",
+  "revision": "v1",
+  "subjectType": "lot",
+  "rules": [
+    {"relation": "inspection", "targetType": "report", "minCount": 1, "maxCount": 2, "minOrigins": 2}
+  ]
+}

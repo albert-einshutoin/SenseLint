@@ -63,6 +63,16 @@ V=$(~/.local/bin/verify-tmp new) || exit 1
 
 ## Suisui への引き渡し
 
+**E24 更新**　取込5件中、変更は `FactValidation.swift` のみ。5件の SHA-256 は `ab6813003b4a1bcf51a9280406b2664779b41ea62eb6668304d7046ae66cd392`。[型付き照合](vocabulary.md)に使う `SenseLintReviewCore.Vocabulary` と `SenseLintReviewCore.Snapshot` はホストの原記録・審査・範囲から用意する。AI 出力は `basis: .ai` とし、原行確認済みへの書換えを許さない。非取込の `Product.swift` は単体 Swift の補助窓口。固定値の取込、実際の交換検査、再観測はホスト側で別途検証する。
+
+```swift
+let changes = try vocabulary.changes(from: previous)
+let assessment = try review.assess(snapshot, vocabulary: vocabulary, context: expectedContext,
+    subject: subjectID, currentSourceRevision: currentLedgerRevision, at: hostUTC)
+```
+
+互換でも別版の観測は再使用しない。確定に使えるのは `valid` の `typedFactIds` のみ。保留・拒否時に v1 単独の判定へ戻さない。
+
 **E23 更新**　[失敗履歴の評価例](learning.md#組込用の使い方)を追加。取込5件のうち変更は `FactValidation.swift` のみ。5件の SHA-256 は `da4bc6bac51dd8f8f873757f25b74ca6b79701a638dcc841b4340671a3c51cd0`。ホストが同一の失敗・原因を固定し、原出典単位の審査を用意して `review.assessLearning(context:currentSourceRevision:failureRef:causeRef:purpose:)` を呼ぶ。診断は `.diagnosis`、規則の提案は `.ruleChange`。結果から権限や操作を導かない。v1、CLI、単体公開 API は不変。
 
 **E22 更新**　[工程の必須行](guards.md)で変更した取込対象は `FactValidation.swift` のみ。5件の SHA-256 は `db17b6bfa2d36b7b2e55fc29796dda9e2ba08e64df5e7d3b3289c0c2de020818`。単体公開用の `Product.swift` は取り込まない。ホストが独立に保持する工程の要求と実際の交換文脈を分け、観測文脈と交換応答を確認した上で、次の内部 API を使う。

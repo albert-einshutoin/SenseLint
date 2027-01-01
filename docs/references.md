@@ -45,6 +45,8 @@
 
 ### R02 pySHACL
 
+[E24](vocabulary.md#根拠と対比較) に SHACL の値ノード、PROV-O の派生・撤回、OWL 2 の版との対応、pySHACL 0.40.2 による89例の比較を記録した。
+
 [E22](guards.md) に [Noodle](guards.md#noodle) と [TAKT](guards.md#takt) の固定ソース・試験、文書との差、30例の対比較を記録した。両者の代理実装は工程の条件だけを扱う。SenseLint の3経路は Swift を実行した。
 
 [E21](reconnect.md) は二つの端末報告を対象に比較した。Tesseract.js の読み取り結果と、原表の意味の照合を分けた。

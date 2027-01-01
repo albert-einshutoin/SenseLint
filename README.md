@@ -8,7 +8,7 @@ SenseLint runs locally with Swift and Foundation. It needs no network, database,
 The local development version is [0.1.0-dev](VERSION). The wire operation remains
 `ontology/validate/v1`. No tag, signed binary or public release is implied.
 
-会議資料と請求担当者の2種類について、証拠から対象を確定できるか検査します。任意の語彙定義は今後の計画です。
+v1 は会議資料と請求担当者の2種類を検査します。単体 Swift で使える[版付き語彙と出典の検査](docs/vocabulary.md)では、倉庫の検査報告など別の領域も扱えます。
 
 [契約](docs/contract.md) · [設計書](docs/design.md) · [ロードマップ](docs/roadmap.md) · [参考資料](docs/references.md)
 
@@ -183,6 +183,31 @@ func meetingSources(request: Data, response: Data, observation: Data, revision: 
 Provide 1–128 unique fact IDs. All rows undergo reconciliation before the helper returns only
 the required confirmations. On an empty result or error, stop. A workflow label or a match on
 one branch cannot replace missing evidence. See the [stage checks](docs/guards.md).
+
+## Check a versioned vocabulary locally
+
+The Swift library can check additional domains without extending the v1 CLI. Pin a
+[vocabulary](examples/vocabulary.json), the [host snapshot](examples/inspection.json)
+and an independent review. Keep model output in `basis: "ai"` even when it cites a real
+source. A model must never supply the vocabulary, provenance, authority or clock.
+
+```swift
+func inspectLot(snapshot: Data, vocabulary: Data) throws -> Data {
+    let review = SenseLintReview(scopeRef: "s", workId: "w", sourceRevision: "ledger",
+        complete: true, entries: [
+            ("a", "lot1", "inspection", "x", "A", .verified, [], []),
+            ("b", "lot1", "inspection", "x", "B", .verified, [], []),
+            ("c", "lot1", "inspection", "x", "C", .verified, [], [])
+        ])
+    return try SenseLint.Product.assess(snapshot: snapshot, vocabulary: vocabulary,
+        review: review, requestId: "r", scopeRef: "s", workId: "w", revision: "req",
+        subject: "lot1", currentSourceRevision: "ledger", at: "2026-12-01T00:00:00Z")
+}
+```
+
+Only `a` and `b` qualify. The copied claim `c` stays a hypothesis. Consume only
+`typedFactIds` on a valid result and discard errors. Use `Product.vocabularyChanges(from:to:)`
+to compare rules before reobserving. See [limits, failures and comparison](docs/vocabulary.md).
 
 ## Development
 

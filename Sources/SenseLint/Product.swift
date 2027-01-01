@@ -54,6 +54,25 @@ public struct SenseLintReview: Sendable {
 public enum Product {
     public static let maxBytes = ProductWire.maxBytes
 
+    /// Local host inputs, never a v1 exchange. Do not accept the vocabulary or source metadata from a model.
+    public static func assess(snapshot: Data, vocabulary: Data, review: SenseLintReview,
+                              requestId: String, scopeRef: String, workId: String, revision: String,
+                              subject: String, currentSourceRevision: String, at time: String) throws -> Data {
+        let context = ProductContext(requestId: requestId, scopeRef: scopeRef, workId: workId, revision: revision)
+        let pack = try ProductWire.decode(SenseLintReviewCore.Vocabulary.self, from: vocabulary)
+        let records = try ProductWire.decode(SenseLintReviewCore.Snapshot.self, from: snapshot)
+        let result = try review.kernelReview().assess(records, vocabulary: pack, context: context,
+            subject: subject, currentSourceRevision: currentSourceRevision, at: time)
+        return try ProductWire.encode(result)
+    }
+
+    /// Compare the domain rules without changing the current version or migrating observations.
+    public static func vocabularyChanges(from previous: Data, to next: Data) throws -> Data {
+        let old = try ProductWire.decode(SenseLintReviewCore.Vocabulary.self, from: previous)
+        let new = try ProductWire.decode(SenseLintReviewCore.Vocabulary.self, from: next)
+        return try ProductWire.encode(new.changes(from: old))
+    }
+
     /// Bind a v1 reply to an independently retained, host-verified observation in the same request context.
     /// An empty result grants no facts. Discard the entire decision on any error.
     public static func confirmedFacts(request: Data, response: Data, observation: Data) throws

@@ -1,0 +1,30 @@
+{
+  "context": {"requestId": "r", "scopeRef": "s", "workId": "w", "revision": "req"},
+  "namespace": "warehouse",
+  "vocabularyRevision": "v1",
+  "sourceRevision": "ledger",
+  "subject": "lot1",
+  "subjectType": "lot",
+  "sources": [
+    {"id": "A", "kind": "original"},
+    {"id": "B", "kind": "original"},
+    {"id": "C", "kind": "copy", "parent": "A"}
+  ],
+  "rows": [
+    {
+      "fact": {"id": "a", "subject": "lot1", "relation": "inspection", "target": "x", "targetType": "report", "certainty": "confirmed", "evidenceRef": "A"},
+      "basis": "checkedOriginal", "observedAt": "2026-12-01T00:00:00Z",
+      "validFrom": "2026-12-01T00:00:00Z", "validUntil": "2026-12-02T00:00:00Z"
+    },
+    {
+      "fact": {"id": "b", "subject": "lot1", "relation": "inspection", "target": "x", "targetType": "report", "certainty": "confirmed", "evidenceRef": "B"},
+      "basis": "checkedOriginal", "observedAt": "2026-12-01T00:00:00Z",
+      "validFrom": "2026-12-01T00:00:00Z", "validUntil": "2026-12-02T00:00:00Z"
+    },
+    {
+      "fact": {"id": "c", "subject": "lot1", "relation": "inspection", "target": "x", "targetType": "report", "certainty": "inferred", "evidenceRef": "C"},
+      "basis": "ai", "observedAt": "2026-12-01T00:00:00Z",
+      "validFrom": "2026-12-01T00:00:00Z", "validUntil": "2026-12-02T00:00:00Z"
+    }
+  ]
+}
