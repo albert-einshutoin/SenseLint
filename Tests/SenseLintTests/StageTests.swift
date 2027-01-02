@@ -85,4 +85,21 @@ final class StageTests: XCTestCase {
         XCTAssertEqual(try check(facts, rows: rows), facts.map(\.id).sorted())
         reject(.limit, try check(facts, rows: rows + [("more", "A")]))
     }
+
+    func testArtifactCriteriaNeedContextAndEvidenceBeyondRowCount() throws {
+        var inferred = b
+        inferred.certainty = "inferred"
+        var conflicting = b
+        conflicting.target = "q"
+        // Same row-count baseline sees both required IDs in each of these five unsafe cases.
+        let unsafe = [[a, inferred], [a, conflicting], [a, b], [a, b], [a, b]]
+        XCTAssertEqual(unsafe.filter { Set($0.map(\.id)) == Set(["a", "b"]) }.count, 5)
+        XCTAssertEqual(try check([a, b]), ["a", "b"])
+        reject(.uncertain, try check([a]))
+        reject(.uncertain, try check(unsafe[0]))
+        XCTAssertTrue(try check(unsafe[1]).isEmpty)
+        reject(.denied, try check(unsafe[2], rows: [("a", "B"), ("b", "A")]))
+        reject(.denied, try check(unsafe[3], work: "other"))
+        reject(.denied, try check(unsafe[4], withdrawn: "b"))
+    }
 }

@@ -16,6 +16,12 @@
 
 ### 因果と証拠の扱い
 
+**成果物評価の採否（E28）**　[Harvey LABの解説](https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark)は成果物ごとの項目と全項目合格を使い、[LAB-AA](https://artificialanalysis.ai/evaluations/harvey-lab-aa)は原資料との重大な事実誤認も別に検査する。[LAB実装](https://github.com/harveyai/harvey-labs)は採点版により点数が変わると明記する。SenseLintは事前に独立固定した必須行すべての照合を採用し、[stageFacts](../Tests/SenseLintTests/StageTests.swift)で全行・根拠・対象・案件・版を確認する。単なる行数は採用しない。全成果物の文章、法的判断、見えない資料や実行権限をこの検査だけで保証しない。項目別率、重大誤認、完結と人の介入の記録は評価ホストの責務。
+
+**研究と適用範囲**　[Hugging Faceの固定モデル探索](https://huggingface.co/spaces/joelniklaus/harness-optimization)はモデルを固定した手順探索を提示し、[MGH](https://alexzhang13.github.io/blog/2026/mgh/)は分解と構成の研究仮説を述べる。[Meta-Harness論文](https://arxiv.org/abs/2603.28052)と[著者の説明](https://yoonholee.com/meta-harness/)は実行記録を使う候補探索、未使用データと未使用モデルでの評価を示す。これらのスコアを本製品の成績としない。固定版・同じ採点条件・成功例を含む回帰、失敗の再現と変更単位の記録を開発評価に採用する。業種別候補生成や分解探索、モデルと手順の同時最適化はホストの研究範囲で、語彙と証拠の判定器に組み込まない。[Stirrup](https://github.com/ArtificialAnalysis/Stirrup)のエージェント実行・ツールは採用しない。実行や通知、権限をホストが担うためである。実際の利用に応じた採否・巻戻しは人の確認を伴う運用課題とし、本番の自己書換えや自動承認は導入しない。
+
+**合成反例**　必須2行の存在だけを見る基準では、推測、別対象の矛盾、出典の入替、別案件、撤回の5例がすべて2/2になる。既存の工程検査は5例すべてを確定させず、正常例は2行を返し、欠落は保留する。これは[回帰試験](../Tests/SenseLintTests/StageTests.swift)の合成比較であり、LABやStirrup自体の実測ではない。入力内容の網羅性や原本・指定権の真正性はホストが独立に確認する。
+
 **E27 過去の判断の適用可否を組込用に採用**　[Cookout の既読と再配送、決定例 #101、Skills PR #1622 の調査と検証](decisions.md)から以下を採用した。既存の v1 とホストの権限は変えない。
 
 | 優先 | 採否と理由 |
