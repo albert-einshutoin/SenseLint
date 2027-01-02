@@ -18,6 +18,8 @@
 
 **E29 業務規則・知識・版の採否**　[IBM関連資料と検証](ibm-research.md)に基づき、P0はホストが固定した語彙・必須条件を既存の `assess` と `stageFacts` で機械検証する。操作許可や実行順の検証は担当外。P1は同じ正答でもAI・抽出・転載を独立した原本に昇格させず、矛盾と未解決を区別する。P2は語彙の版差と構造上の互換性を既存 `changes` で返すが、互換でも観測を自動移行しない。合成試験では原本2件の正例を確定し、同じ値をAI・抽出・転載から得た3例は保留、矛盾1例は不正とした。規則変更後の旧版は拒否し、再観測しても原本不足なら保留する。未観測の操作経路や未知の撤回をこの製品単独で検知できない。
 
+**E29 補足**　[動画の公式概要とAssetOpsBench・ITBench論文](ibm-research.md#再現と未確認)を踏まえても、この分担と採否は維持する。重大反例・正常例の回帰を継続し、採点器の人による校正と操作経路の確認は統合評価で行う。動画全編と両ベンチマークの実行は未確認。
+
 **成果物評価の採否（E28）**　[Harvey LABの解説](https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark)は成果物ごとの項目と全項目合格を使い、[LAB-AA](https://artificialanalysis.ai/evaluations/harvey-lab-aa)は原資料との重大な事実誤認も別に検査する。[LAB実装](https://github.com/harveyai/harvey-labs)は採点版により点数が変わると明記する。SenseLintは事前に独立固定した必須行すべての照合を採用し、[stageFacts](../Tests/SenseLintTests/StageTests.swift)で全行・根拠・対象・案件・版を確認する。単なる行数は採用しない。全成果物の文章、法的判断、見えない資料や実行権限をこの検査だけで保証しない。項目別率、重大誤認、完結と人の介入の記録は評価ホストの責務。
 
 **研究と適用範囲**　[Hugging Faceの固定モデル探索](https://huggingface.co/spaces/joelniklaus/harness-optimization)はモデルを固定した手順探索を提示し、[MGH](https://alexzhang13.github.io/blog/2026/mgh/)は分解と構成の研究仮説を述べる。[Meta-Harness論文](https://arxiv.org/abs/2603.28052)と[著者の説明](https://yoonholee.com/meta-harness/)は実行記録を使う候補探索、未使用データと未使用モデルでの評価を示す。これらのスコアを本製品の成績としない。固定版・同じ採点条件・成功例を含む回帰、失敗の再現と変更単位の記録を開発評価に採用する。業種別候補生成や分解探索、モデルと手順の同時最適化はホストの研究範囲で、語彙と証拠の判定器に組み込まない。[Stirrup](https://github.com/ArtificialAnalysis/Stirrup)のエージェント実行・ツールは採用しない。実行や通知、権限をホストが担うためである。実際の利用に応じた採否・巻戻しは人の確認を伴う運用課題とし、本番の自己書換えや自動承認は導入しない。
