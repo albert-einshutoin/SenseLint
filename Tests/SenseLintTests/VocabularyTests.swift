@@ -217,6 +217,29 @@ final class VocabularyTests: XCTestCase {
         XCTAssertEqual(try assess(both, sources, rules: update, revision: "v2").typedFactIds, ["a", "b"])
     }
 
+    func testCorrectValueDoesNotMaskUnverifiedRouteOrRuleChange() throws {
+        let originals = [source("A"), source("B"), source("copy", parent: "A")]
+        let approved = [row("a", "A"), row("b", "B")]
+        let rules = pack(origins: 2)
+        XCTAssertEqual(try assess(approved, originals, rules: rules).typedFactIds, ["a", "b"])
+        for alternative in [row("b", "B", basis: .ai), row("b", "B", basis: .extraction), row("b", "copy")] {
+            let result = try assess([approved[0], alternative], originals, rules: rules)
+            XCTAssertTrue(result.typedFactIds.isEmpty)
+            XCTAssertEqual(result.status, "unresolved")
+        }
+        let contradiction = try assess(approved + [row("c", "A", target: "y")], originals, rules: rules)
+        XCTAssertEqual(contradiction.status, "invalid")
+        XCTAssertTrue(contradiction.typedFactIds.isEmpty)
+
+        let stricter = pack("v2", origins: 2)
+        XCTAssertFalse(try stricter.changes(from: pack()).backwardCompatible)
+        reject(.stale, try assess([approved[0]], originals, rules: stricter))
+        let reevaluated = try assess([approved[0]], originals, rules: stricter, revision: "v2")
+        XCTAssertEqual(reevaluated.status, "unresolved")
+        XCTAssertEqual(reevaluated.issues.first?.reason, "insufficient_origins")
+        XCTAssertTrue(reevaluated.typedFactIds.isEmpty)
+    }
+
     func testLocalFacadeRejectsTamperingAndDoesNotExtendV1() throws {
         let snap = try ProductWire.encode(snapshot([row("a", "A")], [source("A")]))
         let rules = try ProductWire.encode(pack())
